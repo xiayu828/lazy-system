@@ -29,6 +29,14 @@
   .row { padding:9px 0; border-bottom:1px solid #f0f0ee; font-size:14px; }
   .row.now { background:#f3f3f0; border-radius:10px; padding:9px; }
   .time { color:#888; font-variant-numeric: tabular-nums; }
+  .task-row { display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:1px solid #f0f0ee; font-size:14px; }
+  .task-row input { margin-top:3px; }
+  .task-done span { text-decoration:line-through; color:#aaa; }
+  #starBurst { position:relative; height:0; }
+  .star-pop { position:absolute; left:50%; top:-14px; font-size:42px; transform:translateX(-50%); animation:starPop .85s ease-out forwards; }
+  @keyframes starPop { from { opacity:1; transform:translateX(-50%) scale(.5); } to { opacity:0; transform:translateX(-50%) scale(1.9) translateY(-22px); } }
+  .comp-track { background:#eee; border-radius:10px; height:10px; margin:8px 0; overflow:hidden; }
+  .comp-fill { height:100%; width:0%; background:#111; border-radius:10px; transition:width .3s; }
   .weight-grid { display:flex; flex-wrap:wrap; gap:8px; }
   .weight-grid label { display:flex; flex-direction:column; font-size:12px; }
   .weight-grid input { width:70px; }
@@ -75,6 +83,15 @@
     </div>
 
     <div class="card">
+      <div class="section-title">今日任务</div>
+      <div class="note">格式：时间点/触发条件 → 具体动作（打开什么/去哪） → 完成到什么程度/截止时间。每行一条；可以把想法说给豆包，让它转成这个格式再粘贴进来。</div>
+      <div class="mid" id="taskNext">下一条：—</div>
+      <div id="taskList"></div>
+      <div class="note" id="taskProgress">0/0</div>
+      <div id="starBurst"></div>
+    </div>
+
+    <div class="card">
       <div class="section-title">今天穿什么</div>
       <div class="mid" id="outfitResult">读取天气后自动出结果</div>
       <button class="ghost" onclick="repickOutfit()">换一套</button>
@@ -107,6 +124,12 @@
   </div>
 
   <div id="settingsTab" style="display:none;">
+    <div class="card">
+      <div class="section-title">今日任务（一行一条，保存后前端变成可打勾清单）</div>
+      <textarea id="todayTasksText"></textarea>
+      <div class="note">每行一条。格式：时间点/触发条件 → 具体动作 → 完成标准/截止时间。</div>
+    </div>
+
     <div class="card">
       <div class="section-title">工作日 / 周末</div>
       <select id="dayMode">
@@ -185,6 +208,10 @@
     <div class="card">
       <div class="section-title">比赛复现选项（一行一个）</div>
       <textarea id="competitionText"></textarea>
+      <div class="note">总进度（按模型）：</div>
+      <div class="comp-track"><div class="comp-fill" id="compFill"></div></div>
+      <div class="note" id="compNow">当前：—</div>
+      <select id="compProgressSelect"></select>
     </div>
 
     <div class="card">
@@ -214,6 +241,14 @@ const STORE_KEY = "lazySystemData_v2";
 
 const DEFAULT_DATA = {
   dayMode: "auto",
+  todayTasks: [
+    "午休一起床：摸到眼镜，打开高德地图，导航钱塘区白杨街道凌云街728号（白杨派出所办证大厅）",
+    "吹完头发后：打开平板微信读书，点开《AI时代杠杆》读2页",
+    "明天吃完晚饭：出校门，拿李晓阳送的生日礼物",
+    "晚饭吃完：去小卖部买瓶水，回寝室定位，搜小红书附近好吃好玩的，找前3条帖子，让豆包总结成Plan A/B/C，7:15前发给李诗怡"
+  ],
+  tasksDone: [],
+  compProgress: 2,
   selfMedia: [
     { account: "账号1·钱号", topic: "学生党省钱信息差：你不知道的便宜渠道", hook: "", framework: "" },
     { account: "账号1·钱号", topic: "同款东西，为什么我买得更便宜", hook: "", framework: "" },
@@ -255,7 +290,7 @@ const DEFAULT_DATA = {
     "英语：打开B站搜 English conversation 12 minutes，看前2分钟对话",
     "英语：打开不背单词，听3个单词例句，跟读1句，2分钟收工"
   ],
-  movies: ["间谍过家家", "顾佳佳（你最近在看的）"],
+  movies: ["间谍过家家"],
   projects: ["用SQL查一次你自己的外卖消费记录", "用Excel把家教工资表做成自动统计", "剪一条口播并练一个剪辑手法"],
   hobbies: [
     "练书法：先用练形态本描红1页，再在米字格临摹1个字",
@@ -269,14 +304,14 @@ const DEFAULT_DATA = {
   meals: {
     lunch: {
       cafeteria: ["食堂：葱油鱼 + 米饭 + 青菜", "食堂：红烧肉鹌鹑蛋 + 米饭", "食堂：韭菜炒蛋 + 空心菜 + 米饭", "食堂：绿豆汤 + 白米饭 + 两个菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：寿司"]
     },
     dinner: {
       cafeteria: ["食堂：鱼 + 青菜 + 汤", "食堂：红烧肉鹌鹑蛋 + 空心菜", "食堂：绿豆汤 + 米饭 + 两个菜", "食堂：韭菜炒蛋 + 青菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：寿司"]
     }
   },
-  dinein: ["堂食：米村拌饭（宝龙广场一期）", "堂食：袁记云饺（宝龙广场一期）", "堂食：膳当家茄子/黄焖鸡", "堂食：铁锅焖面", "堂食：滨寿司", "堂食：转转小火锅（一人份肥牛）"],
+  dinein: ["堂食：米村拌饭（宝龙广场一期）", "堂食：袁记云饺（宝龙广场一期）", "堂食：膳当家茄子/黄焖鸡", "堂食：铁锅焖面", "堂食：滨寿司", "堂食：转转小火锅（一人份肥牛）", "堂食：东北饺子馆（学校门口）"],
   weights: { selfMedia: 35, project: 30, movie: 20, english: 10, writing: 5, hobby: 5, books: 10, xiaohongshu: 10, competition: 10 }
 };
 
@@ -298,6 +333,8 @@ function loadData(){
 
 function saveData(){
   DATA.dayMode = document.getElementById("dayMode").value;
+  DATA.todayTasks = parseLines(document.getElementById("todayTasksText").value);
+  DATA.compProgress = Number(document.getElementById("compProgressSelect").value) || 0;
   DATA.selfMedia = parseSelfMedia(document.getElementById("selfMediaText").value);
   DATA.english = parseLines(document.getElementById("englishText").value);
   DATA.movies = parseLines(document.getElementById("moviesText").value);
@@ -336,6 +373,9 @@ function resetData(){
 
 function fillSettings(){
   document.getElementById("dayMode").value = DATA.dayMode;
+  document.getElementById("todayTasksText").value = DATA.todayTasks.join("\n");
+  document.getElementById("compProgressSelect").value = Number(DATA.compProgress) || 0;
+  renderCompProgress();
   document.getElementById("selfMediaText").value = DATA.selfMedia.map(function(s){ return s.account + "|" + s.topic + "|" + s.hook + "|" + s.framework; }).join("\n");
   document.getElementById("englishText").value = DATA.english.join("\n");
   document.getElementById("moviesText").value = DATA.movies.join("\n");
@@ -472,6 +512,100 @@ function currentOutfit(){
 function renderOutfit(){ document.getElementById("outfitResult").textContent = currentOutfit(); }
 function repickOutfit(){ document.getElementById("outfitResult").textContent = currentOutfit(); }
 
+function renderTasks(){
+  const listEl = document.getElementById("taskList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  const tasks = DATA.todayTasks || [];
+  const doneSet = {};
+  (DATA.tasksDone || []).forEach(function(i){ if(i >= 0 && i < tasks.length) doneSet[i] = true; });
+  tasks.forEach(function(t, i){
+    const label = document.createElement("label");
+    label.className = "task-row" + (doneSet[i] ? " task-done" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!doneSet[i];
+    cb.addEventListener("change", function(){ toggleTask(i, cb.checked); });
+    const span = document.createElement("span");
+    span.textContent = t;
+    label.appendChild(cb);
+    label.appendChild(span);
+    listEl.appendChild(label);
+  });
+  const doneCount = Object.keys(doneSet).length;
+  let first = -1;
+  for (let i = 0; i < tasks.length; i++) { if (!doneSet[i]) { first = i; break; } }
+  document.getElementById("taskNext").textContent = first >= 0 ? "下一条：" + tasks[first] : "今天任务全部完成 🎉";
+  document.getElementById("taskProgress").textContent = "完成 " + doneCount + "/" + tasks.length;
+}
+
+function toggleTask(i, checked){
+  if (!DATA.tasksDone) DATA.tasksDone = [];
+  if (checked) {
+    if (DATA.tasksDone.indexOf(i) < 0) DATA.tasksDone.push(i);
+    playChime();
+    showStar();
+  } else {
+    DATA.tasksDone = DATA.tasksDone.filter(function(x){ return x !== i; });
+  }
+  localStorage.setItem(STORE_KEY, JSON.stringify(DATA));
+  renderTasks();
+}
+
+function playChime(){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function(freq, i){
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.09;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.55);
+    });
+  } catch(e){}
+}
+
+function showStar(){
+  const box = document.getElementById("starBurst");
+  if (!box) return;
+  const phrases = ["太棒了！", "很好！", "Good!", "Very good!", "Excellent!"];
+  const phrase = pick(phrases);
+  box.innerHTML = '<div class="star-pop">⭐ BINGO! ' + phrase + '</div>';
+  try {
+    const u = new SpeechSynthesisUtterance(phrase);
+    u.lang = /[a-zA-Z]/.test(phrase) ? "en-US" : "zh-CN";
+    speechSynthesis.speak(u);
+  } catch(e){}
+  setTimeout(function(){ box.innerHTML = ""; }, 1100);
+}
+
+const COMP_MODELS = ["数据清洗", "K-means++", "CRITIC+TOPSIS", "SnowNLP", "LDA", "差异检验", "XGBoost+SHAP"];
+function renderCompProgress(){
+  const fill = document.getElementById("compFill");
+  const now = document.getElementById("compNow");
+  const sel = document.getElementById("compProgressSelect");
+  if (!fill || !now || !sel) return;
+  sel.innerHTML = "";
+  COMP_MODELS.forEach(function(m, i){
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = m;
+    sel.appendChild(opt);
+  });
+  const idx = Math.max(0, Math.min(COMP_MODELS.length - 1, Number(DATA.compProgress) || 0));
+  sel.value = idx;
+  fill.style.width = Math.round(((idx + 1) / COMP_MODELS.length) * 100) + "%";
+  now.textContent = "当前：✅ " + COMP_MODELS[idx] + "（下一步：" + (idx + 1 < COMP_MODELS.length ? COMP_MODELS[idx + 1] : "已完成") + "）";
+}
+
 function isWeekend(){
   if (DATA.dayMode === "weekend") return true;
   if (DATA.dayMode === "weekday") return false;
@@ -487,7 +621,7 @@ const MEALS = {
   lunch: {
     weekday: {
       cafeteria: ["食堂：葱油鱼 + 米饭 + 青菜", "食堂：红烧肉鹌鹑蛋 + 米饭", "食堂：韭菜炒蛋 + 空心菜 + 米饭", "食堂：绿豆汤 + 白米饭 + 两个菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：寿司"]
     },
     weekend: {
       cafeteria: ["食堂：葱油鱼 + 米饭 + 青菜", "食堂：红烧肉鹌鹑蛋 + 米饭", "食堂：韭菜炒蛋 + 空心菜 + 米饭", "食堂：绿豆汤 + 白米饭 + 两个菜"],
@@ -497,7 +631,7 @@ const MEALS = {
   dinner: {
     weekday: {
       cafeteria: ["食堂：鱼 + 青菜 + 汤", "食堂：红烧肉鹌鹑蛋 + 空心菜", "食堂：绿豆汤 + 米饭 + 两个菜", "食堂：韭菜炒蛋 + 青菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：寿司"]
     },
     weekend: {
       cafeteria: ["食堂：鱼 + 青菜 + 汤", "食堂：红烧肉鹌鹑蛋 + 空心菜", "食堂：绿豆汤 + 米饭 + 两个菜", "食堂：韭菜炒蛋 + 青菜"],
@@ -659,6 +793,8 @@ function updateNow(){
 }
 
 renderOutfit();
+renderTasks();
+renderCompProgress();
 renderSchedule();
 updateNow();
 setInterval(updateNow, 60000);
