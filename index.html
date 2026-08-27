@@ -215,16 +215,53 @@ const STORE_KEY = "lazySystemData_v2";
 const DEFAULT_DATA = {
   dayMode: "auto",
   selfMedia: [
-    { account: "账号1·钱号", topic: "生活费1500怎么过：17条省钱信息差", hook: "大学里最容易被忽略的省钱信息差，第3条很多人不知道", framework: "痛点开头 + 17条清单 + 结尾互动" },
-    { account: "账号1·钱号", topic: "同款东西，为什么我买得更便宜", hook: "同样一件东西，我买的就是比你便宜", framework: "价格对比 + 渠道 + 省钱原则" },
-    { account: "账号1·钱号", topic: "学生党最容易交智商税的5样东西", hook: "这5样东西，大学生买了就是交智商税", framework: "避雷清单 + 理由 + 替代方案" },
-    { account: "账号2·英语号", topic: "开学第一周一定用得到的3句英语", hook: "选课、取快递、点外卖，这3句直接抄", framework: "场景 + 对话 + 单词标注" },
-    { account: "账号2·英语号", topic: "四六级高分复盘：四级598/六级581怎么练", hook: "四六级不是靠刷题，是靠这3个动作", framework: "结果 + 方法 + 答疑" }
+    { account: "账号1·钱号", topic: "学生党省钱信息差：你不知道的便宜渠道", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "同款东西，为什么我买得更便宜", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "各大平台优惠券到底怎么用", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "拼多多学生党便宜好物清单", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "闲鱼怎么淘便宜但别被坑", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "补充装比正装更划算", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党快递怎么寄更便宜", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党最容易交智商税的5样东西", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "平价替代避雷清单", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "这些宿舍神器别买：我的真实踩雷", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "拼多多这些便宜货别乱买", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "大牌平替真的有用吗", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党买前必看：耳机、台灯、防晒帽等", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "1500生活费怎么分配", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "大学生生活费1500想存钱怎么办", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "生活费如何攒：记账+心态", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "上个月我用购物袋当垃圾袋省下多少钱", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "宿舍合买怎么记账不尴尬", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "宿舍50元改出独立小空间", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "宿舍幸福好物清单", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "懒人衣柜改造：不叠衣服也很整齐", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党选课经验", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "体育课怎么选、运动鞋怎么挑", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "宿舍浴室、厕所、收纳改造清单", hook: "", framework: "" },
+    { account: "账号2·英语号", topic: "四六级过不了？高分学姐来答疑", hook: "", framework: "" },
+    { account: "账号2·英语号", topic: "四六级备考方法和资料避坑", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "竞赛怎么当队长、怎么找队友", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党值得学的技能", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "考研相关学习分享", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "学生党兼职怎么避坑", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "找家教怎么省钱、怎么避坑", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "给对象送礼参考", hook: "", framework: "" },
+    { account: "账号1·钱号", topic: "情感问题答疑", hook: "", framework: "" }
   ],
-  english: ["听《走遍美国》一集", "读《哈利波特》第一册", "看一段12分钟对话式英语视频", "不背单词：听例句/随身听理解单词"],
+  english: [
+    "英语：打开B站搜《走遍美国》，听2分钟，能跟读就跟读1句",
+    "英语：读《哈利波特》第一册，只看前2页（或前1段）",
+    "英语：打开B站搜 English conversation 12 minutes，看前2分钟对话",
+    "英语：打开不背单词，听3个单词例句，跟读1句，2分钟收工"
+  ],
   movies: ["间谍过家家", "顾佳佳（你最近在看的）"],
-  projects: ["用SQL查一次你自己的外卖消费记录", "用Excel把家教工资表做成自动统计", "复现一次随机森林比赛代码", "剪一条口播并练一个剪辑手法"],
-  hobbies: ["钩织一个小物件", "画排线练习", "练书法：用练形态本描红", "在米字格上临摹"],
+  projects: ["用SQL查一次你自己的外卖消费记录", "用Excel把家教工资表做成自动统计", "剪一条口播并练一个剪辑手法"],
+  hobbies: [
+    "练书法：先用练形态本描红1页，再在米字格临摹1个字",
+    "排线练习：先画横线/竖线/斜线各10条，再画一排渐变",
+    "钩织：在小红书搜“钩织新手 小发夹”，看开头教程，起3针"
+  ],
   writing: ["因为……所以……", "我本来以为……结果……", "如果……我就会……", "别人都说……但我觉得……"],
   books: ["杠杆思维", "小狗钱钱", "油炸绿番茄", "富爸爸穷爸爸", "制造消费者", "政治觉醒"],
   xiaohongshu: ["刷小红书输入：看3个视频，每个写1条总结评论，截图评论存便签"],
@@ -232,14 +269,14 @@ const DEFAULT_DATA = {
   meals: {
     lunch: {
       cafeteria: ["食堂：葱油鱼 + 米饭 + 青菜", "食堂：红烧肉鹌鹑蛋 + 米饭", "食堂：韭菜炒蛋 + 空心菜 + 米饭", "食堂：绿豆汤 + 白米饭 + 两个菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司", "铁锅焖面", "滨寿司", "转转小火锅（一人份肥牛）"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
     },
     dinner: {
       cafeteria: ["食堂：鱼 + 青菜 + 汤", "食堂：红烧肉鹌鹑蛋 + 空心菜", "食堂：绿豆汤 + 米饭 + 两个菜", "食堂：韭菜炒蛋 + 青菜"],
-      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司", "铁锅焖面", "滨寿司", "转转小火锅（一人份肥牛）"]
+      takeout: ["外卖：膳当家茄子", "外卖：膳当家黄焖鸡", "外卖：学校门口饺子", "外卖：寿司"]
     }
   },
-  dinein: ["堂食：米村拌饭（宝龙广场一期）", "堂食：袁记云饺（宝龙广场一期）", "堂食：膳当家茄子/黄焖鸡"],
+  dinein: ["堂食：米村拌饭（宝龙广场一期）", "堂食：袁记云饺（宝龙广场一期）", "堂食：膳当家茄子/黄焖鸡", "堂食：铁锅焖面", "堂食：滨寿司", "堂食：转转小火锅（一人份肥牛）"],
   weights: { selfMedia: 35, project: 30, movie: 20, english: 10, writing: 5, hobby: 5, books: 10, xiaohongshu: 10, competition: 10 }
 };
 
@@ -557,7 +594,10 @@ function repickIdle(){
 function renderIdle(key){
   if (key === "selfMedia") {
     const s = pick(DATA.selfMedia.length ? DATA.selfMedia : DEFAULT_DATA.selfMedia);
-    return "自媒体｜账号：" + s.account + "\n主题：" + s.topic + "\n开头钩子：" + s.hook + "\n框架：" + s.framework;
+    let out = "自媒体｜账号：" + s.account + "\n主题：" + s.topic;
+    if (s.hook) out += "\n开头钩子：" + s.hook;
+    if (s.framework) out += "\n框架：" + s.framework;
+    return out;
   }
   if (key === "project") return "学软件｜" + pick(DATA.projects.length ? DATA.projects : DEFAULT_DATA.projects);
   if (key === "movie") return "看片/放松｜" + pick(DATA.movies.length ? DATA.movies : DEFAULT_DATA.movies);
