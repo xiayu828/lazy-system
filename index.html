@@ -285,17 +285,21 @@ const DEFAULT_DATA = {
     { account: "账号1·钱号", topic: "情感问题答疑", hook: "", framework: "" }
   ],
   english: [
-    "英语：打开B站搜《走遍美国》，听2分钟，能跟读就跟读1句",
-    "英语：读《哈利波特》第一册，只看前2页（或前1段）",
-    "英语：打开B站搜 English conversation 12 minutes，看前2分钟对话",
-    "英语：打开不背单词，听3个单词例句，跟读1句，2分钟收工"
+    "英语：打开B站，搜《走遍美国》，点开第1集，听2分钟，能跟读就跟读1句",
+    "英语：打开微信读书，搜《哈利波特》第一册，读前2页（或前1段）",
+    "英语：打开B站，搜 English conversation 12 minutes，点开第一个视频，看前2分钟对话",
+    "英语：打开不背单词App，搜3个不会的单词，每个听例句并跟读1遍，2分钟收工"
   ],
   movies: ["间谍过家家"],
-  projects: ["用SQL查一次你自己的外卖消费记录", "用Excel把家教工资表做成自动统计", "剪一条口播并练一个剪辑手法"],
+  projects: [
+    "SQL：先找一份外卖订单（美团/淘宝导出或截图整理成CSV），然后写一句SQL查总花费",
+    "Excel：打开Excel，新建表格，输入家教学生/科目/时薪/时长，自动算出本月工资",
+    "剪辑：在小红书搜“口播 剪辑手法”，看1个视频，用剪映剪一条10秒口播并练这个手法"
+  ],
   hobbies: [
-    "练书法：先用练形态本描红1页，再在米字格临摹1个字",
-    "排线练习：先画横线/竖线/斜线各10条，再画一排渐变",
-    "钩织：在小红书搜“钩织新手 小发夹”，看开头教程，起3针"
+    "练书法：打开练形态本，描红1页；再拿米字格，临摹1个字",
+    "排线练习：拿A4纸，先画横线/竖线/斜线各10条，再画一排渐变",
+    "钩织：打开小红书，搜“钩织新手 小发夹”，看开头教程，起3针"
   ],
   writing: ["因为……所以……", "我本来以为……结果……", "如果……我就会……", "别人都说……但我觉得……"],
   books: ["杠杆思维", "小狗钱钱", "油炸绿番茄", "富爸爸穷爸爸", "制造消费者", "政治觉醒"],
@@ -648,7 +652,7 @@ let lastIdleKey = null;
 function currentCategory(meal){
   const now = new Date();
   const h = now.getHours() + now.getMinutes() / 60;
-  if (meal === "lunch") return h <= 12 ? "cafeteria" : "takeout";
+  if (meal === "lunch") return h <= 12 ? "cafeteria" : "takeout"; // 食堂窗口到12:00
   return h <= 18 ? "cafeteria" : "takeout";
 }
 
@@ -745,18 +749,49 @@ function renderIdle(key){
 
 function nowMinutes(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 
-const SCHEDULE = [
-  { from: "11:00", to: "11:30", text: "起床动作：关闹钟、喝水、拉窗帘、刷牙洗脸" },
-  { from: "11:30", to: "12:00", text: "刷牙洗脸后：听 2 分钟英语播客" },
-  { from: "12:00", to: "13:00", text: "吃午饭：午餐随机" },
-  { from: "13:00", to: "14:00", text: "下午犯困就定 20-30 分钟闹钟睡" },
-  { from: "17:30", to: "18:00", text: "晚饭食堂窗口（18:00 前）" },
-  { from: "18:00", to: "19:00", text: "晚饭外卖/堂食（19:00 前吃完）" },
-  { from: "22:00", to: "23:00", text: "洗完澡吹头发：看天气、定明天衣服、手机放到高处充电位置" },
-  { from: "23:00", to: "23:59", text: "睡前：用句式写一句，或读 2 页" },
-  { from: "00:00", to: "01:30", text: "该睡了，手机放高处充电" },
-  { from: "01:30", to: "11:00", text: "睡觉时间（起床时间每天前移15分钟）" }
-];
+const WAKE_BASE = 11 * 60;
+const SLEEP_BASE = 25 * 60 + 30;
+const WAKE_MIN = 7 * 60 + 30;
+const SLEEP_MIN = 23 * 60;
+
+function shiftMinutes(){
+  const start = new Date("2026-08-27T00:00:00");
+  const days = Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+  return days * 15;
+}
+function wakeMin(){ return Math.max(WAKE_MIN, WAKE_BASE - shiftMinutes()); }
+function sleepMin(){ return Math.max(SLEEP_MIN, SLEEP_BASE - shiftMinutes()); }
+function fmtMin(min){
+  const m = ((min % 1440) + 1440) % 1440;
+  return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+}
+
+function buildSchedule(){
+  const wake = wakeMin();
+  const sleep = sleepMin();
+  const arr = [
+    { from: fmtMin(wake), to: fmtMin(wake + 30), text: "起床动作 → 关闹钟、喝水、拉窗帘、刷牙洗脸" },
+    { from: fmtMin(wake + 30), to: fmtMin(wake + 60), text: "刷牙洗脸 → 听2分钟英语播客" },
+    { from: "11:30", to: "13:00", text: "吃午饭（11:30-13:00）→ 午餐随机" },
+    { from: "13:00", to: "14:00", text: "吃完午饭 → 坐到椅子上看1-2集番 → 定闹钟睡午觉" },
+    { from: "17:30", to: "18:00", text: "晚饭食堂窗口（17:30-18:00）" },
+    { from: "18:00", to: "19:00", text: "晚饭外卖/堂食（19:00前吃完）" },
+    { from: "21:30", to: "22:00", text: "洗完澡吹头发 → 看天气定明天衣服 → 手机放高处充电位置" }
+  ];
+  if (sleep > 1440) {
+    const bed = sleep - 1440;
+    arr.push({ from: fmtMin(bed - 30), to: fmtMin(bed), text: "睡前 → 手机放高处充电 → 坐到椅子上 → 用句式写1句或读2页" });
+    arr.push({ from: "00:00", to: fmtMin(bed), text: "该睡了（起床时间每天自动前移15分钟）" });
+    arr.push({ from: fmtMin(bed), to: fmtMin(wake), text: "睡觉时间（起床时间每天自动前移15分钟）" });
+  } else {
+    arr.push({ from: fmtMin(sleep - 30), to: fmtMin(sleep), text: "睡前 → 手机放高处充电 → 坐到椅子上 → 用句式写1句或读2页" });
+    arr.push({ from: fmtMin(sleep), to: "23:59", text: "该睡了（起床时间每天自动前移15分钟）" });
+    arr.push({ from: "00:00", to: fmtMin(wake), text: "睡觉时间（起床时间每天自动前移15分钟）" });
+  }
+  return arr;
+}
+
+const SCHEDULE = buildSchedule();
 
 function toMin(hhmm){ const p = hhmm.split(":"); return Number(p[0]) * 60 + Number(p[1]); }
 
